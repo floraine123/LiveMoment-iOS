@@ -31,7 +31,9 @@ jobs:
 
       - name: Install CocoaPods dependencies
         working-directory: ios
-        run: pod install --repo-update
+        run: |
+          pod install --repo-update
+          grep -i "LivePhotoEngine" Podfile.lock || (echo "ERROR: LivePhotoEngine pod was not linked!" && exit 1)
 
       - name: Build unsigned Release .app (embeds JS bundle + Swift LivePhotoEngine)
         working-directory: ios
