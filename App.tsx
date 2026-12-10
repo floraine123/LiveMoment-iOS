@@ -14,9 +14,10 @@ import {
 import { CameraScreen } from './src/screens/CameraScreen';
 import { DetailEditorScreen } from './src/screens/DetailEditorScreen';
 import { GalleryScreen } from './src/screens/GalleryScreen';
+import { VideoToLiveScreen } from './src/screens/VideoToLiveScreen';
 import { colors } from './src/theme/colors';
 
-type Route = 'camera' | 'gallery' | 'detail';
+type Route = 'camera' | 'gallery' | 'detail' | 'videoToLive';
 
 function LiveMomentApp() {
   const [route, setRoute] = useState<Route>('camera');
@@ -112,6 +113,7 @@ function LiveMomentApp() {
           isActive={route === 'camera'}
           latestThumbnailUri={latestThumbUri ?? assets[0]?.thumbnailUri}
           onOpenGallery={handleOpenGallery}
+          onOpenVideoToLive={() => setRoute('videoToLive')}
           onPhotoSaved={handlePhotoSaved}
         />
       )}
@@ -127,7 +129,27 @@ function LiveMomentApp() {
             setSelectedAsset(item);
             setRoute('detail');
           }}
+          onOpenVideoToLive={() => setRoute('videoToLive')}
           onBackToCamera={() => setRoute('camera')}
+        />
+      )}
+
+      {route === 'videoToLive' && (
+        <VideoToLiveScreen
+          onBack={() => setRoute('camera')}
+          onConverted={async (newLivePhotoAssetId) => {
+            setOnlyLive(true);
+            const list = await fetchLivePhotos(60, true);
+            setAssets(list);
+            const created = list.find((item) => item.id === newLivePhotoAssetId) ?? list[0];
+            if (created) {
+              setLatestThumbUri(created.thumbnailUri);
+              setSelectedAsset(created);
+              setRoute('detail');
+            } else {
+              setRoute('gallery');
+            }
+          }}
         />
       )}
 

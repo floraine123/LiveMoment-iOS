@@ -22,6 +22,7 @@ interface GalleryScreenProps {
   onToggleFilter: (onlyLive: boolean) => void;
   onRefresh: () => void;
   onSelectAsset: (asset: LivePhotoAsset) => void;
+  onOpenVideoToLive: () => void;
   onBackToCamera: () => void;
 }
 
@@ -36,6 +37,7 @@ export function GalleryScreen({
   onToggleFilter,
   onRefresh,
   onSelectAsset,
+  onOpenVideoToLive,
   onBackToCamera,
 }: GalleryScreenProps) {
   const insets = useSafeAreaInsets();
@@ -50,8 +52,8 @@ export function GalleryScreen({
 
         <Text style={styles.title}>实况相册</Text>
 
-        <Pressable onPress={onRefresh} style={styles.refreshButton}>
-          <Text style={styles.refreshText}>刷新</Text>
+        <Pressable onPress={onOpenVideoToLive} style={styles.refreshButton}>
+          <Text style={styles.videoConvertText}>视频转实况</Text>
         </Pressable>
       </View>
 
@@ -172,6 +174,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
     fontWeight: '500',
+  },
+  videoConvertText: {
+    color: colors.liveYellow,
+    fontSize: 14,
+    fontWeight: '600',
   },
   filterRow: {
     flexDirection: 'row',

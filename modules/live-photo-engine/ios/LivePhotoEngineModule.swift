@@ -140,6 +140,91 @@ public final class LivePhotoEngineModule: Module {
       ]
     }
 
+    AsyncFunction("fetchVideos") { (limit: Int) async throws -> [[String: Any]] in
+      let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+      guard status == .authorized || status == .limited else {
+        return []
+      }
+
+      let fetchOptions = PHFetchOptions()
+      fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+      fetchOptions.fetchLimit = max(1, min(limit, 80))
+
+      let assets = PHAsset.fetchAssets(with: .video, options: fetchOptions)
+      let cacheDir = FileManager.default.temporaryDirectory
+        .appendingPathComponent("LiveMomentVideoThumbs", isDirectory: true)
+      try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
+
+      let imageManager = PHCachingImageManager()
+      let reqOptions = PHImageRequestOptions()
+      reqOptions.deliveryMode = .highQualityFormat
+      reqOptions.resizeMode = .fast
+      reqOptions.isSynchronous = true
+      reqOptions.isNetworkAccessAllowed = true
+
+      var items: [[String: Any]] = []
+      let targetSize = CGSize(width: 360, height: 360)
+
+      assets.enumerateObjects { asset, _, _ in
+        let safeId = asset.localIdentifier.replacingOccurrences(of: "/", with: "_")
+        let thumbURL = cacheDir.appendingPathComponent("\(safeId).jpg")
+
+        if !FileManager.default.fileExists(atPath: thumbURL.path) {
+          imageManager.requestImage(
+            for: asset,
+            targetSize: targetSize,
+            contentMode: .aspectFill,
+            options: reqOptions
+          ) { image, _ in
+            if let data = image?.jpegData(compressionQuality: 0.78) {
+              try? data.write(to: thumbURL)
+            }
+          }
+        }
+
+        items.append([
+          "id": asset.localIdentifier,
+          "thumbnailUri": thumbURL.absoluteString,
+          "durationMs": asset.duration * 1000.0,
+          "width": asset.pixelWidth,
+          "height": asset.pixelHeight,
+          "createdAt": (asset.creationDate?.timeIntervalSince1970 ?? 0) * 1000.0
+        ])
+      }
+
+      return items
+    }
+
+    AsyncFunction("extractVideoFrames") { (videoAssetId: String, startMs: Double, clipDurationMs: Double, frameCount: Int) async throws -> [String: Any] in
+      let result = try await LivePhotoAssembler.extractVideoFrames(
+        videoAssetId: videoAssetId,
+        startMs: startMs,
+        clipDurationMs: clipDurationMs,
+        frameCount: frameCount
+      )
+      return [
+        "durationMs": result.durationMs,
+        "frames": result.frames.map { frame in
+          [
+            "timestampMs": frame.timestampMs,
+            "uri": frame.uri
+          ]
+        }
+      ]
+    }
+
+    AsyncFunction("convertVideoToLivePhoto") { (videoAssetId: String, startMs: Double, clipDurationMs: Double, coverTimestampMs: Double) async throws -> [String: Any] in
+      let newAssetId = try await LivePhotoAssembler.convertVideoToLivePhoto(
+        videoAssetId: videoAssetId,
+        startMs: startMs,
+        clipDurationMs: clipDurationMs,
+        coverTimestampMs: coverTimestampMs
+      )
+      return [
+        "assetId": newAssetId
+      ]
+    }
+
     // Native Live Camera View
     View(LiveCameraView.self) {
       Events(

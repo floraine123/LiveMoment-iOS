@@ -21,6 +21,15 @@ export interface LivePhotoAsset {
   isFavorite: boolean;
 }
 
+export interface VideoAsset {
+  id: string;
+  thumbnailUri: string;
+  durationMs: number;
+  width: number;
+  height: number;
+  createdAt: number;
+}
+
 export interface CapturedPhotoResult {
   assetId: string;
   photoUri: string;

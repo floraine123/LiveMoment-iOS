@@ -49,5 +49,20 @@ class LivePhotoEngineModule : Module() {
     AsyncFunction("updateCoverFrame") { _: String, _: Double ->
       throw UnsupportedOperationException("Live Photo cover frame editing is currently implemented for iOS.")
     }
+
+    AsyncFunction("fetchVideos") { _: Int ->
+      emptyList<Map<String, Any>>()
+    }
+
+    AsyncFunction("extractVideoFrames") { _: String, _: Double, _: Double, _: Int ->
+      mapOf(
+        "durationMs" to 0.0,
+        "frames" to emptyList<Map<String, Any>>()
+      )
+    }
+
+    AsyncFunction("convertVideoToLivePhoto") { _: String, _: Double, _: Double, _: Double ->
+      throw UnsupportedOperationException("Video to Live Photo conversion is currently implemented for iOS.")
+    }
   }
 }

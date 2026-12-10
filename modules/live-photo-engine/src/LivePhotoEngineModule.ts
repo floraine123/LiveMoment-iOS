@@ -3,6 +3,7 @@ import type {
   ExtractedFramesResult,
   LivePhotoAsset,
   PermissionStatuses,
+  VideoAsset,
 } from './LivePhotoEngine.types';
 
 interface NativeLivePhotoEngineModule {
@@ -13,6 +14,19 @@ interface NativeLivePhotoEngineModule {
   deleteAsset(assetId: string): Promise<boolean>;
   extractFrames(assetId: string, frameCount: number): Promise<ExtractedFramesResult>;
   updateCoverFrame(assetId: string, timestampMs: number): Promise<{ assetId: string }>;
+  fetchVideos(limit: number): Promise<VideoAsset[]>;
+  extractVideoFrames(
+    videoAssetId: string,
+    startMs: number,
+    clipDurationMs: number,
+    frameCount: number
+  ): Promise<ExtractedFramesResult>;
+  convertVideoToLivePhoto(
+    videoAssetId: string,
+    startMs: number,
+    clipDurationMs: number,
+    coverTimestampMs: number
+  ): Promise<{ assetId: string }>;
 }
 
 const nativeModule = requireOptionalNativeModule<NativeLivePhotoEngineModule>('LivePhotoEngine');
@@ -75,4 +89,40 @@ export async function updateCoverFrame(
     throw new Error('LivePhotoEngine native module is not available in this runtime.');
   }
   return nativeModule.updateCoverFrame(assetId, timestampMs);
+}
+
+export async function fetchVideos(limit = 60): Promise<VideoAsset[]> {
+  if (!nativeModule) {
+    return [];
+  }
+  return nativeModule.fetchVideos(limit);
+}
+
+export async function extractVideoFrames(
+  videoAssetId: string,
+  startMs: number,
+  clipDurationMs: number,
+  frameCount = 10
+): Promise<ExtractedFramesResult> {
+  if (!nativeModule) {
+    return { durationMs: 0, frames: [] };
+  }
+  return nativeModule.extractVideoFrames(videoAssetId, startMs, clipDurationMs, frameCount);
+}
+
+export async function convertVideoToLivePhoto(
+  videoAssetId: string,
+  startMs: number,
+  clipDurationMs: number,
+  coverTimestampMs: number
+): Promise<{ assetId: string }> {
+  if (!nativeModule) {
+    throw new Error('LivePhotoEngine native module is not available in this runtime.');
+  }
+  return nativeModule.convertVideoToLivePhoto(
+    videoAssetId,
+    startMs,
+    clipDurationMs,
+    coverTimestampMs
+  );
 }

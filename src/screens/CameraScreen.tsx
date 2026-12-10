@@ -27,6 +27,7 @@ interface CameraScreenProps {
   isActive: boolean;
   latestThumbnailUri?: string;
   onOpenGallery: () => void;
+  onOpenVideoToLive: () => void;
   onPhotoSaved: (result: CapturedPhotoResult) => void;
 }
 
@@ -41,6 +42,7 @@ export function CameraScreen({
   isActive,
   latestThumbnailUri,
   onOpenGallery,
+  onOpenVideoToLive,
   onPhotoSaved,
 }: CameraScreenProps) {
   const insets = useSafeAreaInsets();
@@ -252,6 +254,9 @@ export function CameraScreen({
       >
         <View style={styles.modeStrip}>
           <Text style={styles.modeActive}>实况照片</Text>
+          <Pressable onPress={onOpenVideoToLive} hitSlop={8}>
+            <Text style={styles.modeInactive}>视频转实况</Text>
+          </Pressable>
         </View>
 
         <View style={styles.shutterRow}>
@@ -381,7 +386,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
   },
   modeStrip: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 24,
     marginBottom: 18,
   },
   modeActive: {
@@ -389,6 +397,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 1,
+  },
+  modeInactive: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.6,
   },
   shutterRow: {
     flexDirection: 'row',
