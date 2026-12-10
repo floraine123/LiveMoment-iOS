@@ -1,0 +1,6 @@
+{
+  "name": "live-photo-engine",
+  "version": "1.0.0",
+  "description": "Native iOS Live Photo camera, PHLivePhotoView playback, and cover frame editor module for LiveMoment",
+  "main": "index.ts"
+}

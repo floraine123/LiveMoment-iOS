@@ -1,0 +1,15 @@
+export const colors = {
+  background: '#000000',
+  surface: '#111114',
+  surfaceElevated: '#1C1C21',
+  glass: 'rgba(24, 24, 28, 0.72)',
+  glassLight: 'rgba(255, 255, 255, 0.14)',
+  border: 'rgba(255, 255, 255, 0.12)',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#A1A1AA',
+  textMuted: '#6E6E78',
+  liveYellow: '#FFD60A',
+  liveYellowBg: 'rgba(255, 214, 10, 0.18)',
+  danger: '#FF453A',
+  success: '#30D158',
+} as const;

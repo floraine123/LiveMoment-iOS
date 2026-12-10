@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "LiveMoment",
+    "slug": "livemoment",
+    "owner": "floraines-team",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.florainesteam.livemoment",
+      "infoPlist": {
+        "NSCameraUsageDescription": "LiveMoment 需要使用相机来拍摄高清实况照片（Live Photos）。",
+        "NSMicrophoneUsageDescription": "LiveMoment 需要使用麦克风来录制实况照片前后约 3 秒的环境声音。",
+        "NSPhotoLibraryUsageDescription": "LiveMoment 需要访问系统相册以浏览、播放实况照片并编辑封面帧。",
+        "NSPhotoLibraryAddUsageDescription": "LiveMoment 需要将拍摄或修改封面后的实况照片保存到您的系统相册。",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.florainesteam.livemoment",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a797fde1-75b8-41ab-8116-f7c4edeb7837"
+      }
+    }
+  }
+}
